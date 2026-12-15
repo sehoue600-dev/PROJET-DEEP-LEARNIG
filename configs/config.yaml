@@ -1,0 +1,54 @@
+# Configuration unique du projet (Groupe 7 — cartographie des inondations S1/S2).
+# Toutes les expériences lisent ce fichier : hyperparamètres, graines et scénarios sont donc
+# identiques pour tous les modèles. Les versions des bibliothèques sont enregistrées
+# automatiquement dans <runs>/environnement.json au premier entraînement.
+
+donnees:
+  jeu: Sen1Floods11 v1.1 (HandLabeled)
+  tuiles: 446                      # 512 x 512 px, 10 m
+  decoupage: officiel              # 252 train / 89 valid / 90 test + 15 Bolivie (test géographique)
+  sans_donnee: -1                  # pixels exclus de la perte et des métriques
+  s1_bandes: [VV, VH]
+  s1_ecretage_db: [-50.0, 5.0]
+  s2_bandes: [B1, B2, B3, B4, B5, B6, B7, B8, B8A, B9, B10, B11, B12]
+  normalisation: moyenne / écart-type par bande, calculés sur l'entraînement seulement
+
+entrainement:
+  epoques_max: 60
+  patience: 15                     # arrêt après 15 époques sans progrès de l'IoU eau de validation
+  taille_lot: 8
+  recadrage: 256                   # recadrage aléatoire 256 x 256 dans la tuile 512 x 512
+  repetitions_par_epoque: 2        # 2 recadrages par tuile et par époque
+  optimiseur: AdamW
+  lr: 5.0e-4
+  facteur_lr_encodeur: 0.2         # encodeurs pré-entraînés : lr x 0,2
+  weight_decay: 1.0e-4
+  ordonnanceur: OneCycle (5 % de montée)
+  perte: BCE + Dice masquées
+  precision: mixte (AMP) sur GPU
+  clip_gradient: 1.0
+  augmentations: [recadrage aléatoire, rotations de 90°, retournement horizontal]
+  modality_dropout: 0.3            # part des exemples de chaque lot privés de S2 (modèles concernés)
+  critere_selection: IoU eau sur la validation
+
+graines:
+  principales: [0, 1, 2, 3, 4]     # 5 graines (petit jeu)
+  ablations: [0, 1, 2]
+
+evaluation:
+  decoupages: [test, bolivia]
+  scenarios: [full, s2_missing, clouds_25, clouds_50, clouds_75]
+  seuil: 0.5
+  metriques: [iou_water, f1, accuracy, precision, recall, miou]
+  cumul: pixels valides de tout le découpage (pas de moyenne par tuile)
+
+tests_statistiques:
+  alpha: 0.05
+  mcnemar: pixels du test (graine par graine)
+  wilcoxon: IoU eau par tuile (moyenne des graines), apparié
+  bootstrap: 2000 tirages de tuiles pour l'intervalle de confiance de la différence d'IoU
+
+nuages_simules:
+  forme: bruit fractal seuillé, bords doux
+  signature: réflectance TOA d'un nuage épais par bande
+  graine: dérivée de l'identifiant de la tuile (mêmes nuages pour tous les modèles)

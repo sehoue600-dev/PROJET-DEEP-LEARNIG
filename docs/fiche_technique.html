@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche technique — Cartographie des inondations par fusion Sentinel-1 / Sentinel-2 (Groupe 7)</title>
+<style>
+:root{
+  --ink:#1c2430; --ink2:#4a5566; --ink3:#7b8696; --line:#e3e7ee; --bg:#ffffff; --soft:#f5f7fa;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc; --water:#2a7de1; --s1:#5b6575; --s2:#e07a2a; --ok:#1d8a5b; --warn:#b26a00; --bad:#b3261e;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.62 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;color:var(--ink);background:var(--bg)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 40px 24px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav.toc .brand{font-weight:700;font-size:15px;line-height:1.35;margin-bottom:4px}
+nav.toc .sub{color:var(--ink3);font-size:12.5px;margin-bottom:18px}
+nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:s}
+nav.toc li{margin:1px 0}
+nav.toc a{display:block;padding:4px 8px;border-radius:6px;color:var(--ink2);text-decoration:none}
+nav.toc a:hover{background:#e9edf3;color:var(--ink)}
+main{padding:40px 56px 120px;min-width:0}
+header.hero{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:34px;line-height:1.2;margin:8px 0 12px;letter-spacing:-.01em}
+.meta{color:var(--ink2);font-size:15px}
+.meta b{color:var(--ink)}
+h2{font-size:25px;margin:56px 0 14px;padding-top:12px;border-top:1px solid var(--line);letter-spacing:-.005em}
+h2 .num{color:var(--accent);margin-right:10px}
+h3{font-size:19px;margin:30px 0 8px}
+h4{font-size:16px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:10px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:#f0f2f6;padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:13.2px;line-height:1.55;background:#0f1722;color:#e6edf3;padding:16px 18px;border-radius:10px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;color:var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.warn{border-color:var(--warn);background:#fff6e6}
+.callout.ok{border-color:var(--ok);background:#eaf7f0}
+.callout b:first-child{display:block;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.card h4{margin-top:0;color:var(--ink)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#eef1f6;color:var(--ink2);margin-right:4px}
+.pill.s1{background:#eceef2;color:var(--s1)} .pill.s2{background:#fcefe4;color:#9c4e10} .pill.w{background:#e6f0fd;color:#1b5fae}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:17px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.small{font-size:13.5px;color:var(--ink2)}
+.qa details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+.qa summary{cursor:pointer;font-weight:600}
+.qa details[open]{background:var(--soft)}
+figure{margin:18px 0}
+figcaption{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.timeline td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.tree{font-family:var(--mono);font-size:13.2px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;white-space:pre;overflow:auto;line-height:1.55}
+.check{color:var(--ok);font-weight:700}
+@media (max-width:1000px){.layout{grid-template-columns:1fr} nav.toc{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)} main{padding:28px 20px 80px} .grid2,.grid3{grid-template-columns:1fr}}
+@media print{nav.toc{display:none}.layout{display:block}main{padding:0}h2{break-before:page}pre{white-space:pre-wrap}.qa details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <div class="brand">Fiche technique — Groupe 7</div>
+  <div class="sub">Inondations · fusion Sentinel-1 / Sentinel-2</div>
+  <ol>
+    <li><a href="#resume">1. Le projet en une page</a></li>
+    <li><a href="#physique">2. Physique : radar et optique</a></li>
+    <li><a href="#donnees">3. Le jeu Sen1Floods11</a></li>
+    <li><a href="#exigences">4. Exigences du professeur → où c'est traité</a></li>
+    <li><a href="#depot">5. Organisation du dépôt</a></li>
+    <li><a href="#pretraitement">6. Prétraitement et scénarios</a></li>
+    <li><a href="#modeles">7. Les modèles</a></li>
+    <li><a href="#proposee">8. La méthode proposée en détail</a></li>
+    <li><a href="#entrainement">9. Entraînement</a></li>
+    <li><a href="#metriques">10. Métriques</a></li>
+    <li><a href="#stats">11. Tests statistiques</a></li>
+    <li><a href="#xai">12. Explicabilité et erreurs</a></li>
+    <li><a href="#ablations">13. Ablations</a></li>
+    <li><a href="#cout">14. Coût de calcul</a></li>
+    <li><a href="#colab">15. Exécution sur Colab</a></li>
+    <li><a href="#resultats">16. Lire et présenter les résultats</a></li>
+    <li><a href="#etat-art">17. État de l'art</a></li>
+    <li><a href="#limites">18. Limites et validité</a></li>
+    <li><a href="#soutenance">19. Plan de soutenance (15 min)</a></li>
+    <li><a href="#questions">20. Questions probables du jury</a></li>
+    <li><a href="#glossaire">21. Glossaire</a></li>
+    <li><a href="#references">22. Références</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="kicker">Projet final de Deep Learning — Master 2 Data Science &amp; IA (MIAGE), UFHB</div>
+  <h1>Cartographie des inondations par fusion radar–optique Sentinel-1 / Sentinel-2 : attention croisée et robustesse aux nuages</h1>
+  <div class="meta"><b>Groupe 7</b> — IRIE Bi Sehoue &amp; KANTE Vazoumana · Jeu de données : Sen1Floods11 (Cloud to Street, CVPRW 2020) · Code : <code>floodfusion</code> (PyTorch)</div>
+</header>
+
+<!-- ===================================================================== 1 -->
+<h2 id="resume"><span class="num">1</span>Le projet en une page</h2>
+<div class="grid2">
+  <div class="card"><h4>Le problème</h4>
+  <p>Pendant une crue, il faut savoir <b>où est l'eau</b>, vite et partout. Le satellite optique <span class="pill s2">Sentinel-2</span> voit l'eau très nettement… sauf qu'il ne voit pas à travers les <b>nuages</b>, très fréquents justement pendant les épisodes pluvieux. Le radar <span class="pill s1">Sentinel-1</span> traverse les nuages et fonctionne de nuit, mais il confond l'eau avec d'autres surfaces lisses et rate souvent l'eau sous la végétation.</p></div>
+  <div class="card"><h4>L'objectif</h4>
+  <p>Segmenter l'eau <b>pixel par pixel</b> (eau / non-eau) en <b>fusionnant S1 et S2</b>, avec un modèle qui :</p>
+  <p>① profite de S2 quand il est propre, ② <b>reste fiable quand S2 manque ou est nuageux</b>, ③ généralise à une crue jamais vue (Bolivie).</p></div>
+</div>
+<div class="callout"><b>L'idée clé de la méthode proposée</b>
+Deux encodeurs spécialisés — un <b>CNN (ResNet-34) pour le radar</b> et un <b>Transformer (SegFormer MiT-B1) pour l'optique</b> — dont les caractéristiques s'échangent de l'information à <b>chaque échelle</b> par <b>attention croisée</b>, puis sont mélangées par une <b>porte apprise</b> qui décide, pixel par pixel, combien croire S1 et combien croire S2. Pendant l'entraînement, on <b>retire S2 au hasard</b> pour 30 % des exemples (<i>modality dropout</i>) : le réseau apprend ainsi à se débrouiller avec le radar seul.</div>
+<table>
+<tr><th>Élément</th><th>Ce que nous livrons</th></tr>
+<tr><td>Livrable minimal exigé</td><td>Seuillage d'Otsu + U-Net (ResNet-34) sur S1 seul, S2 seul, S1+S2 empilés (fusion précoce) <span class="check">✓</span></td></tr>
+<tr><td>Bonus exigés</td><td>Attention croisée (double encodeur), tests de modalité manquante et de nuages, réglage fin de Prithvi-EO 2.0 <span class="check">✓</span></td></tr>
+<tr><td>Ajouts pour satisfaire les exigences communes</td><td>Baseline Transformer (SegFormer-B1), fusion tardive, 5 graines, McNemar + Wilcoxon + bootstrap, ablations, Grad-CAM par modalité, poids des modalités, erreurs par type de surface, coût de calcul (paramètres, FLOPs, latence), démo sur tuiles jamais vues, export des poids</td></tr>
+<tr><td>Code</td><td>Paquet Python <code>src/floodfusion</code> + 9 notebooks Colab indépendants + configuration unique <code>configs/config.yaml</code></td></tr>
+</table>
+
+<!-- ===================================================================== 2 -->
+<h2 id="physique"><span class="num">2</span>Physique : pourquoi radar et optique sont complémentaires</h2>
+<h3>2.1 Sentinel-1 : le radar à synthèse d'ouverture (SAR)</h3>
+<p>Sentinel-1 émet lui-même une onde micro-onde (bande C, longueur d'onde ≈ 5,6 cm) et mesure ce qui revient : la <b>rétrodiffusion</b>, exprimée en décibels (dB). Il ne dépend ni du soleil ni de la météo. Dans Sen1Floods11, les images sont des produits GRD en mode IW, à 10 m, avec deux <b>polarisations</b> :</p>
+<ul>
+<li><b>VV</b> : émission verticale, réception verticale. Sensible à la rugosité de surface ; le vent qui ride l'eau peut la rendre plus brillante.</li>
+<li><b>VH</b> : émission verticale, réception horizontale (polarisation croisée). Sensible à la diffusion de volume (végétation) ; l'eau calme y est <b>très sombre</b>.</li>
+</ul>
+<div class="grid3">
+<div class="card"><h4>Eau calme → sombre</h4><p class="small">Surface lisse = miroir : l'onde part loin du satellite (réflexion spéculaire). Très peu de signal revient (souvent sous −20 dB en VH). C'est ce qu'exploite le seuillage d'Otsu.</p></div>
+<div class="card"><h4>Pièges « faux positifs »</h4><p class="small">Routes, pistes, sables, sols nus très lisses, <b>ombres radar</b> derrière les reliefs : eux aussi sont sombres, sans être de l'eau.</p></div>
+<div class="card"><h4>Pièges « faux négatifs »</h4><p class="small"><b>Végétation inondée</b> et <b>villes inondées</b> : l'onde rebondit entre l'eau et les troncs ou murs (double rebond) → zone <b>brillante</b>. Eau agitée par le vent : plus brillante aussi.</p></div>
+</div>
+<h3>2.2 Sentinel-2 : l'imageur multispectral</h3>
+<p>Sentinel-2 mesure la lumière solaire réfléchie dans <b>13 bandes</b>. Les données Sen1Floods11 sont en niveau <b>L1C</b> (réflectance au sommet de l'atmosphère, TOA, multipliée par 10 000), toutes ré-échantillonnées à 10 m.</p>
+<table>
+<tr><th>Bandes</th><th>Domaine</th><th>Résolution native</th><th>Utilité pour l'eau</th></tr>
+<tr><td>B2, B3, B4</td><td>Bleu, vert, rouge</td><td class="n">10 m</td><td>Vraies couleurs ; eau trouble visible</td></tr>
+<tr><td>B8, B8A</td><td>Proche infrarouge (NIR)</td><td class="n">10 / 20 m</td><td><b>L'eau absorbe presque tout le NIR</b> → très sombre ; la végétation y est très brillante</td></tr>
+<tr><td>B11, B12</td><td>Infrarouge à ondes courtes (SWIR)</td><td class="n">20 m</td><td>Eau très sombre aussi ; sépare eau et ombres / bâti (indice MNDWI)</td></tr>
+<tr><td>B5, B6, B7</td><td>« Red-edge »</td><td class="n">20 m</td><td>État de la végétation</td></tr>
+<tr><td>B1, B9, B10</td><td>Aérosols, vapeur d'eau, cirrus</td><td class="n">60 m</td><td>Atmosphère ; B10 aide à repérer les nuages fins</td></tr>
+</table>
+<div class="formula">NDWI = (B3 − B8) / (B3 + B8) &nbsp;&nbsp;&nbsp;&nbsp; MNDWI = (B3 − B11) / (B3 + B11) &nbsp;&nbsp;&nbsp;&nbsp; NDVI = (B8 − B4) / (B8 + B4)</div>
+<p>Limite majeure : <b>un nuage épais masque complètement le sol</b>. On ne voit plus que le nuage (réflectance élevée dans le visible et le NIR). Pendant les crues, c'est le cas typique.</p>
+<div class="callout ok"><b>Conclusion physique</b>Le radar est <b>toujours disponible mais ambigu</b> ; l'optique est <b>très discriminante mais souvent indisponible</b>. Un bon modèle doit savoir s'appuyer sur l'optique quand elle est propre, et basculer vers le radar quand elle ne l'est pas. C'est exactement ce que la porte apprise et le modality dropout visent.</div>
+
+<!-- ===================================================================== 3 -->
+<h2 id="donnees"><span class="num">3</span>Le jeu de données Sen1Floods11 (partie HandLabeled)</h2>
+<p>Sen1Floods11 a été publié par Cloud to Street (Bonafilia et al., CVPR Workshops 2020). Nous utilisons uniquement la partie <b>annotée à la main</b> : <b>446 tuiles</b> de 512 × 512 pixels à 10 m (≈ 5 × 5 km chacune), issues de <b>11 crues sur 6 continents</b>, avec S1 et S2 appariés.</p>
+<table>
+<tr><th>Fichier par tuile</th><th>Contenu</th><th>Type</th></tr>
+<tr><td><code>S1Hand/&lt;id&gt;_S1Hand.tif</code></td><td>VV, VH en dB (des NaN aux bords)</td><td>2 × 512 × 512, float32</td></tr>
+<tr><td><code>S2Hand/&lt;id&gt;_S2Hand.tif</code></td><td>13 bandes L1C, réflectance × 10 000</td><td>13 × 512 × 512, uint16</td></tr>
+<tr><td><code>LabelHand/&lt;id&gt;_LabelHand.tif</code></td><td><b>−1</b> sans donnée · <b>0</b> non-eau · <b>1</b> eau</td><td>1 × 512 × 512, int16</td></tr>
+<tr><td><code>S1OtsuLabelHand/…</code></td><td>Masque produit par seuillage d'Otsu sur VH (référence classique)</td><td>idem</td></tr>
+<tr><td><code>flood_handlabeled/flood_*_data.csv</code></td><td>Découpages officiels</td><td>CSV</td></tr>
+</table>
+<table>
+<tr><th>Découpage</th><th class="n">Tuiles</th><th>Rôle dans le projet</th></tr>
+<tr><td>Entraînement</td><td class="n">252</td><td>Apprentissage des poids ; calcul des statistiques de normalisation</td></tr>
+<tr><td>Validation</td><td class="n">89</td><td>Choix de la meilleure époque (arrêt anticipé) et de la « meilleure baseline » pour les tests</td></tr>
+<tr><td>Test officiel</td><td class="n">90</td><td>Résultats rapportés (mêmes événements que l'entraînement, tuiles différentes)</td></tr>
+<tr><td>Bolivie</td><td class="n">15</td><td><b>Test géographique</b> : un événement entier jamais vu, jamais utilisé pour décider quoi que ce soit</td></tr>
+</table>
+<p class="small">Événements : Bolivie, Ghana, Inde, Mékong, Nigeria, Pakistan, Paraguay, Somalie, Espagne, Sri Lanka, États-Unis. Le volume téléchargé est d'environ 1,7 Go (sur ≈ 14 Go pour le jeu complet, qui contient aussi des étiquettes faibles que nous n'utilisons pas).</p>
+<div class="callout warn"><b>Pourquoi garder le découpage officiel ?</b>Les tuiles d'une même crue sont spatialement corrélées. Le découpage officiel est le standard de la littérature : il rend nos chiffres comparables aux articles. La Bolivie, isolée, mesure la vraie généralisation. Le fichier <code>data/splits/splits.csv</code> enregistre les identifiants utilisés, identiques pour tous les modèles.</div>
+
+<!-- ===================================================================== 4 -->
+<h2 id="exigences"><span class="num">4</span>Exigences du professeur → où elles sont traitées</h2>
+<table>
+<tr><th>Exigence (fiche groupe 7 + exigences communes)</th><th>Réalisation</th><th>Fichier / notebook</th></tr>
+<tr><td>Baselines : Otsu sur VH ; U-Net ResNet-34 sur S1, S2, S1+S2</td><td>Otsu (masque fourni), 3 U-Net, 5 graines</td><td><code>experiments.py</code>, NB 02</td></tr>
+<tr><td>Au moins un CNN classique <b>et un Transformer</b></td><td>U-Net ResNet-34 (CNN) et <b>SegFormer-B1</b> (Transformer), mêmes conditions</td><td><code>models.py</code>, NB 02</td></tr>
+<tr><td>Méthode : deux encodeurs (CNN pour S1, SegFormer pour S2), attention croisée à chaque échelle, modality dropout</td><td><code>FusionNet</code> + <code>FusionBlock</code>, md = 0,3</td><td><code>models.py</code>, <code>train.py</code>, NB 03</td></tr>
+<tr><td>Fusion précoce vs intermédiaire vs tardive ; poids de chaque modalité</td><td>Empilement, attention croisée, moyenne des probabilités ; portes apprises analysées</td><td>NB 02, 03, 06, 07</td></tr>
+<tr><td>Découpage officiel 252/89/90 + test Bolivie ; « sans donnée » exclus</td><td>Lecture des CSV officiels ; masque <code>label ≥ 0</code> partout</td><td><code>data.py</code>, <code>metrics.py</code></td></tr>
+<tr><td>Scénarios S1+S2, S2 manquant, S2 nuageux</td><td>5 scénarios : full, s2_missing, nuages 25/50/75 %</td><td><code>data.py</code>, NB 06</td></tr>
+<tr><td>5 graines, moyenne ± écart-type</td><td>Graines 0 à 4 ; tableaux automatiques</td><td><code>report.py</code></td></tr>
+<tr><td>Métriques : IoU eau, F1, exactitude ; perte quand S2 manque / nuageux</td><td>+ précision, rappel, mIoU ; colonnes « perte (points) »</td><td><code>metrics.py</code>, <code>report.py</code></td></tr>
+<tr><td>Tests statistiques (McNemar ou Wilcoxon, seuil 0,05)</td><td>McNemar (pixels), Wilcoxon (tuiles), bootstrap (IC 95 %)</td><td><code>stats_tests.py</code>, NB 06</td></tr>
+<tr><td>Grad-CAM par modalité ; erreurs par type de surface</td><td>Grad-CAM encodeur S1 / encodeur S2 ; bâti, végétation, surfaces sombres</td><td><code>interpret.py</code>, NB 07</td></tr>
+<tr><td>Ablations : sans modality dropout, sans attention croisée, VV seul vs VH seul</td><td>4 variantes, 3 graines</td><td>NB 04</td></tr>
+<tr><td>Bonus : Prithvi-EO</td><td>Prithvi-EO 2.0 300M via TerraTorch</td><td><code>prithvi.py</code>, NB 05</td></tr>
+<tr><td>Analyse exploratoire (classes, exemples, statistiques spectrales, doublons, corrompus)</td><td>Tableaux, figures, contrôle qualité MD5</td><td><code>explore.py</code>, NB 01</td></tr>
+<tr><td>Pas de normalisation ni d'augmentation calculée sur le test</td><td>Statistiques de l'entraînement seul ; augmentations seulement à l'entraînement</td><td><code>data.py</code></td></tr>
+<tr><td>Coût : paramètres, FLOPs, temps, matériel</td><td>Mesures automatiques</td><td><code>cost.py</code>, NB 08</td></tr>
+<tr><td>Dépôt structuré, README, config, poids</td><td><code>data/ src/ configs/ notebooks/ docs/ weights/</code></td><td>racine du dépôt</td></tr>
+<tr><td>Démo sur images non vues</td><td>Démo interactive sur la Bolivie, nuages réglables</td><td><code>predict.py</code>, NB 08</td></tr>
+<tr><td>État de l'art : ≥ 15 références dont ≥ 10 de 2022–2026</td><td>22 références, 13 publiées entre 2022 et 2025</td><td><a href="#etat-art">section 17</a></td></tr>
+</table>
+
+<!-- ===================================================================== 5 -->
+<h2 id="depot"><span class="num">5</span>Organisation du dépôt</h2>
+<div class="tree">PROJET-DEEP-LEARNIG/
+├── README.md                    commandes pour reproduire chaque tableau
+├── requirements.txt · pyproject.toml · .gitignore
+├── configs/config.yaml          TOUS les hyperparamètres, graines, scénarios
+├── data/
+│   ├── sen1floods11/            données téléchargées (S1Hand, S2Hand, LabelHand, …)
+│   └── splits/                  splits.csv (identifiants), norm_stats.json
+├── scripts/
+│   ├── telecharger_sen1floods11.py   téléchargement officiel, sans compte Google
+│   └── telecharger_sen1floods11.bat  double-clic sous Windows
+├── src/floodfusion/             le code (paquet Python)
+│   ├── data.py          lecture, découpages, normalisation, nuages simulés, Dataset
+│   ├── models.py        U-Net, SegFormer, FusionNet (attention croisée + porte)
+│   ├── prithvi.py       bonus Prithvi-EO 2.0
+│   ├── experiments.py   liste des 11 expériences
+│   ├── train.py         boucle d'entraînement (perte masquée, modality dropout, AMP)
+│   ├── metrics.py       IoU, F1, exactitude cumulées sur pixels valides
+│   ├── evaluate.py      test + Bolivie × 5 scénarios, Otsu, fusion tardive
+│   ├── report.py        tableaux moyenne ± écart-type, figures
+│   ├── stats_tests.py   McNemar, Wilcoxon, bootstrap
+│   ├── interpret.py     portes, Grad-CAM, gradient × entrée, erreurs par surface
+│   ├── cost.py          paramètres, FLOPs, latence
+│   ├── predict.py       export des poids, démo, prédiction sur GeoTIFF
+│   ├── explore.py       analyse exploratoire, contrôle qualité
+│   ├── config.py        lecture de la config, versions des bibliothèques
+│   └── colab.py         préparation commune des notebooks
+├── notebooks/  00 … 08          notebooks Colab indépendants
+├── weights/                     meilleurs modèles exportés (&lt; 100 Mo)
+├── results/                     tableaux et figures finaux (copiés du Drive)
+├── tests/make_fake_data.py      faux jeu pour tester le pipeline sans GPU
+└── docs/fiche_technique.html    ce document</div>
+
+<!-- ===================================================================== 6 -->
+<h2 id="pretraitement"><span class="num">6</span>Prétraitement et scénarios de test</h2>
+<h3>6.1 Chaîne appliquée à chaque tuile</h3>
+<ol>
+<li><b>Lecture</b> des GeoTIFF (rasterio). Les étiquettes non finies deviennent −1.</li>
+<li><b>Écrêtage de S1</b> à [−50 ; 5] dB (valeurs aberrantes de bord).</li>
+<li><b>Normalisation par bande</b> : <span class="formula" style="display:inline-block;padding:2px 10px;margin:0">x̃ = (x − μ<sub>bande</sub>) / σ<sub>bande</sub></span>, avec μ et σ calculés <b>uniquement sur les 252 tuiles d'entraînement</b> (pixels finis), stockés dans <code>norm_stats.json</code>.</li>
+<li><b>NaN → 0</b> après normalisation (0 = moyenne de la bande : valeur neutre).</li>
+<li><b>Entraînement seulement</b> : recadrage aléatoire 256 × 256, rotation de 0/90/180/270°, retournement horizontal (l'eau n'a pas d'orientation privilégiée). Deux recadrages par tuile et par époque. Aucune augmentation photométrique : elle fausserait la signature spectrale.</li>
+<li><b>Évaluation</b> : tuile entière 512 × 512, sans augmentation.</li>
+</ol>
+<h3>6.2 Les cinq scénarios d'évaluation</h3>
+<table>
+<tr><th>Scénario</th><th>Ce qui change</th><th>Question posée</th></tr>
+<tr><td><code>full</code></td><td>S1 et S2 intacts</td><td>Performance nominale</td></tr>
+<tr><td><code>s2_missing</code></td><td>S2 remplacé par des zéros, <code>s2_avail = False</code></td><td>Le modèle tient-il avec le radar seul ?</td></tr>
+<tr><td><code>clouds_25 / 50 / 75</code></td><td>Nuages épais simulés sur 25, 50 ou 75 % de la tuile</td><td>Comment la performance se dégrade-t-elle avec la couverture nuageuse ?</td></tr>
+</table>
+<h3>6.3 Comment les nuages sont simulés</h3>
+<p>On fabrique un <b>bruit fractal</b> lisse <i>n</i>(x, y) ∈ [0, 1] (somme de bruits gaussiens interpolés à plusieurs octaves, proche du bruit de Perlin), on le seuille au quantile qui donne la couverture visée <i>c</i>, avec une transition douce :</p>
+<div class="formula">α(x,y) = clip( (n(x,y) − q<sub>1−c</sub>) / 0,06 ; 0 ; 1 ) &nbsp;&nbsp;⇒&nbsp;&nbsp; S2′ = (1 − α) · S2 + α · (signature_nuage × texture × 10 000)</div>
+<p>La <b>signature</b> est la réflectance TOA typique d'un nuage épais (≈ 0,5 dans le visible et le NIR, faible en B10 et en SWIR), modulée par une texture. La <b>graine du hasard est dérivée de l'identifiant de la tuile</b> : chaque modèle voit exactement les mêmes nuages, la comparaison est donc équitable. Sous le nuage, l'information optique est entièrement perdue, comme dans la réalité.</p>
+
+<!-- ===================================================================== 7 -->
+<h2 id="modeles"><span class="num">7</span>Les modèles comparés</h2>
+<h3>7.1 Seuillage d'Otsu sur VH (référence classique)</h3>
+<p>Otsu choisit automatiquement le seuil <i>t</i> qui sépare l'histogramme de VH en deux classes en maximisant la variance inter-classes :</p>
+<div class="formula">t* = argmax<sub>t</sub> ω<sub>0</sub>(t) · ω<sub>1</sub>(t) · [μ<sub>0</sub>(t) − μ<sub>1</sub>(t)]²  &nbsp;&nbsp;; pixel = eau si VH &lt; t*</div>
+<p>Aucun apprentissage, un seul seuil par tuile, aucun contexte spatial : c'est le plancher à battre. Le masque est fourni dans le jeu (<code>S1OtsuLabelHand</code>).</p>
+
+<h3>7.2 U-Net ResNet-34 (CNN)</h3>
+<p>Architecture encodeur–décodeur en « U » (Ronneberger et al., 2015). L'<b>encodeur</b> ResNet-34 (pré-entraîné sur ImageNet) réduit la résolution par 2 à chaque étage (pas 2, 4, 8, 16, 32) en extrayant des caractéristiques de plus en plus abstraites ; le <b>décodeur</b> remonte la résolution et récupère les détails grâce aux <b>connexions de saut</b> (skip connections). La première convolution est adaptée au nombre de canaux : 1 (VV ou VH), 2 (S1), 13 (S2) ou 15 (S1+S2). 24,4 M de paramètres.</p>
+<ul>
+<li><code>unet_s1</code> : radar seul · <code>unet_s2</code> : optique seule · <code>unet_s1s2</code> : <b>fusion précoce</b> (les 15 canaux empilés à l'entrée).</li>
+</ul>
+
+<h3>7.3 SegFormer-B1 (Transformer)</h3>
+<p>SegFormer (Xie et al., NeurIPS 2021) combine un encodeur Transformer hiérarchique <b>MiT</b> (Mix Transformer) et un décodeur très léger (All-MLP) :</p>
+<ul>
+<li><b>Overlapping patch embedding</b> : des convolutions à recouvrement découpent l'image en jetons à 4 résolutions (pas 4, 8, 16, 32).</li>
+<li><b>Efficient self-attention</b> : les clés et valeurs sont sous-échantillonnées d'un facteur <i>R</i> (8, 4, 2, 1 selon l'étage), ce qui ramène le coût de O(N²) à O(N²/R²).</li>
+<li><b>Mix-FFN</b> : une convolution 3 × 3 en profondeur dans le bloc feed-forward donne l'information de position, sans encodage positionnel fixe (donc pas de problème quand la taille d'image change entre entraînement 256 et test 512).</li>
+<li><b>Décodeur All-MLP</b> : chaque échelle est projetée, ré-échantillonnée au pas 4 et concaténée, puis une couche prédit le masque.</li>
+</ul>
+<p>Baseline <code>segformer_s1s2</code> : les 15 bandes empilées (fusion précoce), 13,7 M de paramètres. Elle satisfait l'exigence « un Transformer entraîné dans les mêmes conditions ».</p>
+
+<h3>7.4 Les trois niveaux de fusion</h3>
+<table>
+<tr><th>Niveau</th><th>Principe</th><th>Dans le projet</th><th>Forces / faiblesses</th></tr>
+<tr><td><b>Précoce</b></td><td>On empile les canaux à l'entrée d'un seul réseau</td><td><code>unet_s1s2</code>, <code>segformer_s1s2</code></td><td>Simple ; mais un seul encodeur pour deux physiques très différentes ; s'effondre si S2 disparaît (sauf modality dropout)</td></tr>
+<tr><td><b>Intermédiaire</b></td><td>Un encodeur par modalité, fusion des caractéristiques à chaque échelle</td><td><code>xattn_md</code> (attention croisée), <code>concat_md</code> (porte seule)</td><td>Chaque encodeur adapté à son capteur ; interactions riches ; plus coûteux</td></tr>
+<tr><td><b>Tardive</b></td><td>Deux modèles indépendants, on moyenne leurs probabilités</td><td><code>late</code> = (p<sub>S1</sub> + p<sub>S2</sub>) / 2 ; repli sur S1 si S2 manque</td><td>Robuste et modulaire ; aucune interaction entre capteurs pendant l'apprentissage</td></tr>
+</table>
+
+<h3>7.5 Prithvi-EO 2.0 (bonus, modèle de fondation)</h3>
+<p>Prithvi-EO 2.0 (IBM / NASA, 2024) est un Vision Transformer pré-entraîné par <b>auto-encodage masqué</b> sur des millions d'images HLS (Landsat + Sentinel-2 harmonisés). Il attend 6 bandes : nous lui donnons les bandes S2 équivalentes B2, B3, B4, B8A, B11, B12. Réglé finement avec TerraTorch (décodeur U-Net). Il n'utilise pas S1 : c'est une référence « optique très forte », dont on s'attend à ce qu'elle souffre sous les nuages. Dans l'article Prithvi-EO 2.0, la version 300M atteint une IoU eau de 82,2 sur le test de Sen1Floods11 (avec S2 seul et ciel tel quel).</p>
+
+<!-- ===================================================================== 8 -->
+<h2 id="proposee"><span class="num">8</span>La méthode proposée en détail</h2>
+<figure>
+<svg viewBox="0 0 980 360" width="100%" role="img" aria-label="Architecture du réseau de fusion à double encodeur" style="font-family:Segoe UI,system-ui,sans-serif">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5b6575"/></marker></defs>
+  <rect x="10" y="40" width="120" height="58" rx="10" fill="#eceef2" stroke="#9aa3b2"/><text x="70" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">S1 radar</text><text x="70" y="84" text-anchor="middle" font-size="12" fill="#4a5566">VV, VH (2 canaux)</text>
+  <rect x="10" y="250" width="120" height="58" rx="10" fill="#fcefe4" stroke="#e0a26f"/><text x="70" y="274" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">S2 optique</text><text x="70" y="294" text-anchor="middle" font-size="12" fill="#4a5566">13 bandes</text>
+  <rect x="165" y="30" width="170" height="78" rx="10" fill="#fff" stroke="#9aa3b2"/><text x="250" y="62" text-anchor="middle" font-size="14" font-weight="600">Encodeur CNN</text><text x="250" y="82" text-anchor="middle" font-size="12" fill="#4a5566">ResNet-34 (ImageNet)</text>
+  <rect x="165" y="240" width="170" height="78" rx="10" fill="#fff" stroke="#e0a26f"/><text x="250" y="272" text-anchor="middle" font-size="14" font-weight="600">Encodeur Transformer</text><text x="250" y="292" text-anchor="middle" font-size="12" fill="#4a5566">SegFormer MiT-B1</text>
+  <line x1="130" y1="69" x2="163" y2="69" stroke="#5b6575" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="130" y1="279" x2="163" y2="279" stroke="#5b6575" stroke-width="1.6" marker-end="url(#ar)"/>
+  <g font-size="12">
+    <rect x="380" y="128" width="118" height="92" rx="9" fill="#e8f0fc" stroke="#1f5fbf"/><text x="439" y="160" text-anchor="middle" font-weight="600">Fusion</text><text x="439" y="178" text-anchor="middle">pas 4</text><text x="439" y="196" text-anchor="middle" fill="#4a5566">64 canaux</text>
+    <rect x="510" y="128" width="118" height="92" rx="9" fill="#e8f0fc" stroke="#1f5fbf"/><text x="569" y="160" text-anchor="middle" font-weight="600">Fusion</text><text x="569" y="178" text-anchor="middle">pas 8</text><text x="569" y="196" text-anchor="middle" fill="#4a5566">128 canaux</text>
+    <rect x="640" y="128" width="118" height="92" rx="9" fill="#e8f0fc" stroke="#1f5fbf"/><text x="699" y="160" text-anchor="middle" font-weight="600">Fusion</text><text x="699" y="178" text-anchor="middle">pas 16</text><text x="699" y="196" text-anchor="middle" fill="#4a5566">256 canaux</text>
+    <rect x="770" y="128" width="118" height="92" rx="9" fill="#e8f0fc" stroke="#1f5fbf"/><text x="829" y="160" text-anchor="middle" font-weight="600">Fusion</text><text x="829" y="178" text-anchor="middle">pas 32</text><text x="829" y="196" text-anchor="middle" fill="#4a5566">256 canaux</text>
+  </g>
+  <path d="M335 69 H439 V126" fill="none" stroke="#5b6575" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 69 H569 V126" fill="none" stroke="#5b6575" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 69 H699 V126" fill="none" stroke="#5b6575" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 69 H829 V126" fill="none" stroke="#5b6575" stroke-width="1.3" marker-end="url(#ar)"/>
+  <path d="M335 279 H439 V222" fill="none" stroke="#c77a3c" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 279 H569 V222" fill="none" stroke="#c77a3c" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 279 H699 V222" fill="none" stroke="#c77a3c" stroke-width="1.3" marker-end="url(#ar)"/><path d="M335 279 H829 V222" fill="none" stroke="#c77a3c" stroke-width="1.3" marker-end="url(#ar)"/>
+  <rect x="380" y="335" width="508" height="22" rx="6" fill="#f5f7fa" stroke="#cfd6e0"/><text x="634" y="351" text-anchor="middle" font-size="12" fill="#4a5566">Décodeur type U-Net (du pas 32 au pas 4) → raffinement au pas 2 avec S1 → masque eau 512 × 512</text>
+  <text x="634" y="22" text-anchor="middle" font-size="12.5" fill="#4a5566">Chaque bloc : attention croisée S1 ⇄ S2 + porte apprise g (poids de S1) · si S2 absent : jeton appris « S2 absent »</text>
+</svg>
+<figcaption>Figure 1 — Réseau de fusion à double encodeur (<code>FusionNet</code>, 42,2 M de paramètres).</figcaption>
+</figure>
+
+<h3>8.1 Un bloc de fusion (<code>FusionBlock</code>), étape par étape</h3>
+<p>À une échelle donnée, on dispose de f<sub>1</sub> (caractéristiques S1) et f<sub>2</sub> (caractéristiques S2).</p>
+<ol>
+<li><b>Projection</b> dans un espace commun de dimension <i>d</i> : a = ConvBNReLU<sub>1×1</sub>(f<sub>1</sub>), b = ConvBNReLU<sub>1×1</sub>(f<sub>2</sub>) (b ré-échantillonné à la taille de a si besoin).</li>
+<li><b>S2 absent ?</b> On remplace b par un vecteur appris <i>e</i><sub>abs</sub> : &nbsp; b ← m · b + (1 − m) · e<sub>abs</sub>, avec m = 1 si S2 disponible, 0 sinon. Le réseau sait ainsi explicitement que l'optique manque, au lieu de recevoir des zéros ambigus.</li>
+<li><b>Attention croisée dans les deux sens</b> (avec connexion résiduelle) :
+<div class="formula">a ← a + Attn(Q = a, K = V = ↓b) &nbsp;&nbsp;&nbsp;&nbsp; b ← b + Attn(Q = b, K = V = ↓a) &nbsp;&nbsp;&nbsp;&nbsp; Attn(Q,K,V) = softmax(QKᵀ / √d<sub>h</sub>) V</div>
+Chaque pixel radar « interroge » toute la carte optique (et inversement) pour aller chercher l'information utile, même éloignée. ↓ désigne un sous-échantillonnage des clés/valeurs (facteurs 8, 4, 2, 1 selon l'échelle, comme dans SegFormer) pour que le coût reste raisonnable ; 1, 2, 4, 8 têtes d'attention.</li>
+<li><b>Porte apprise</b> (pixel par pixel) :
+<div class="formula">g = σ( Conv<sub>1×1</sub>( ConvBNReLU<sub>3×3</sub>( [a ; b] ) ) ) ∈ [0, 1] &nbsp;&nbsp;&nbsp;&nbsp; sortie = ConvBNReLU<sub>3×3</sub>( g ⊙ a + (1 − g) ⊙ b )</div>
+<b>g est le poids accordé à S1</b>, 1 − g celui de S2. Comme g est sauvegardé, on peut mesurer <b>quelle modalité le modèle croit</b> selon le scénario (section 12).</li>
+</ol>
+<h3>8.2 Décodeur</h3>
+<p>On part de la fusion au pas 32, on ré-échantillonne au pas 16, on concatène avec la fusion au pas 16, convolution, et ainsi de suite jusqu'au pas 4. Un dernier étage de <b>raffinement au pas 2</b> réutilise les caractéristiques S1 à haute résolution (S1 est toujours disponible), puis une convolution 1 × 1 donne le logit de l'eau, ré-échantillonné à la taille d'entrée.</p>
+<h3>8.3 Modality dropout</h3>
+<p>À chaque lot d'entraînement, chaque exemple perd S2 avec une probabilité <b>p = 0,3</b> : S2 est mis à zéro et <code>s2_avail = False</code>. L'encodeur S2 ne traite que les exemples où S2 est présent (sinon la LayerNorm du Transformer recevrait une entrée nulle, instable) ; les autres reçoivent le jeton « S2 absent ». Effet attendu : le réseau ne devient pas dépendant de l'optique, et sait <b>revenir au radar</b> quand elle manque. Idée issue de ModDrop (Neverova et al., 2016). Le même modality dropout est appliqué à une fusion précoce (<code>unet_s1s2_md</code>) pour vérifier que le gain ne vient pas seulement de cette astuce d'entraînement.</p>
+<div class="callout"><b>Pourquoi un CNN pour S1 et un Transformer pour S2 ?</b>Le radar est bruité par le chatoiement (speckle) et l'information utile est surtout <b>locale</b> (texture, niveau de gris) : les convolutions y excellent, et ResNet-34 pré-entraîné converge vite. L'optique a 13 bandes riches et l'eau s'y identifie aussi par le <b>contexte</b> (rivière, plaine) : l'attention globale et hiérarchique de SegFormer est adaptée, et l'efficient attention limite le coût.</div>
+
+<!-- ===================================================================== 9 -->
+<h2 id="entrainement"><span class="num">9</span>Entraînement</h2>
+<h3>9.1 Perte : BCE + Dice, masquées</h3>
+<p>Soit V l'ensemble des pixels valides (étiquette ≠ −1), y ∈ {0,1} l'étiquette, z le logit, p = σ(z) :</p>
+<div class="formula">L<sub>BCE</sub> = −(1/|V|) Σ<sub>i∈V</sub> [ y<sub>i</sub> log p<sub>i</sub> + (1 − y<sub>i</sub>) log(1 − p<sub>i</sub>) ] &nbsp;&nbsp;&nbsp; L<sub>Dice</sub> = 1 − (2 Σ p<sub>i</sub>y<sub>i</sub> + 1) / (Σ p<sub>i</sub> + Σ y<sub>i</sub> + 1) &nbsp;&nbsp;&nbsp; L = L<sub>BCE</sub> + L<sub>Dice</sub></div>
+<p>La BCE apprend pixel par pixel ; la Dice optimise directement le recouvrement et compense le <b>déséquilibre</b> (l'eau est minoritaire). Les pixels « sans donnée » n'entrent ni dans la perte ni dans les métriques.</p>
+<h3>9.2 Hyperparamètres (identiques pour tous les modèles)</h3>
+<table>
+<tr><th>Paramètre</th><th>Valeur</th><th>Justification</th></tr>
+<tr><td>Optimiseur</td><td>AdamW, weight decay 1e-4</td><td>Standard pour CNN et Transformers ; régularisation découplée</td></tr>
+<tr><td>Taux d'apprentissage</td><td>5e-4 (têtes) ; ×0,2 pour les encodeurs pré-entraînés</td><td>Ne pas détruire le pré-entraînement</td></tr>
+<tr><td>Ordonnanceur</td><td>OneCycle, 5 % de montée</td><td>Convergence rapide et stable</td></tr>
+<tr><td>Époques</td><td>60 au plus, arrêt après 15 sans progrès</td><td>Même budget pour tous ; évite le sur-apprentissage</td></tr>
+<tr><td>Lot</td><td>8 recadrages 256 × 256</td><td>Tient sur un GPU T4 (16 Go)</td></tr>
+<tr><td>Précision</td><td>Mixte (AMP), gradient écrêté à 1</td><td>Vitesse ×2 environ, stabilité</td></tr>
+<tr><td>Sélection</td><td>Meilleure IoU eau sur la validation</td><td>Jamais le test</td></tr>
+<tr><td>Graines</td><td>0, 1, 2, 3, 4 (5 graines, petit jeu)</td><td>Moyenne ± écart-type</td></tr>
+</table>
+<p class="small">Tout est consigné dans <code>configs/config.yaml</code> ; les versions des bibliothèques et le GPU sont écrits dans <code>runs/environnement.json</code> ; chaque run écrit <code>history.csv</code> (courbes) et <code>summary.json</code> (meilleure époque, durée, paramètres, hyperparamètres).</p>
+
+<!-- ===================================================================== 10 -->
+<h2 id="metriques"><span class="num">10</span>Métriques</h2>
+<p>Avec TP (eau prédite et vraie), FP (eau prédite à tort), FN (eau manquée), TN, comptés sur <b>tous les pixels valides du découpage</b> (cumul, pas de moyenne par tuile — sinon les tuiles presque sans eau pèseraient autant que les grandes crues) :</p>
+<div class="formula">IoU<sub>eau</sub> = TP / (TP + FP + FN) &nbsp;&nbsp; Précision = TP / (TP + FP) &nbsp;&nbsp; Rappel = TP / (TP + FN) &nbsp;&nbsp; F1 = 2·P·R / (P + R) &nbsp;&nbsp; Exactitude = (TP + TN) / N</div>
+<ul>
+<li><b>IoU eau</b> : métrique principale (demandée). Sévère : chaque faux positif et chaque faux négatif la pénalisent.</li>
+<li><b>F1</b> (= Dice) : moyenne harmonique précision / rappel.</li>
+<li><b>Exactitude</b> : rapportée mais trompeuse seule (la non-eau domine).</li>
+<li><b>mIoU</b> = moyenne de l'IoU eau et de l'IoU non-eau : pour comparer avec la littérature (Prithvi, PANGAEA).</li>
+<li><b>Perte de robustesse</b> = IoU(full) − IoU(S2 absent) ou − IoU(50 % de nuages), en points.</li>
+</ul>
+
+<!-- ===================================================================== 11 -->
+<h2 id="stats"><span class="num">11</span>Tests statistiques</h2>
+<p>On compare la <b>méthode proposée (A)</b> à la <b>meilleure baseline (B)</b>, choisie sur la <b>validation</b>. Seuil α = 0,05.</p>
+<h3>11.1 McNemar (exigé)</h3>
+<p>Sur les mêmes pixels de test : b = pixels où A a raison et B tort, c = l'inverse. Sous H<sub>0</sub> (même taux d'erreur), b et c sont équilibrés :</p>
+<div class="formula">χ² = ( |b − c| − 1 )² / (b + c) &nbsp;&nbsp;~&nbsp;&nbsp; χ²(1 ddl)</div>
+<div class="callout warn"><b>Limite à dire honnêtement</b>Avec des millions de pixels, McNemar est presque toujours significatif, et les pixels voisins ne sont pas indépendants (autocorrélation spatiale). Il est fourni graine par graine parce qu'il est exigé, mais on ne s'appuie pas sur lui seul.</div>
+<h3>11.2 Wilcoxon apparié sur les tuiles</h3>
+<p>Pour chacune des 90 tuiles de test, on calcule l'IoU eau de A et de B (cumulée sur les 5 graines), puis le test des rangs signés de Wilcoxon sur les différences. L'unité statistique est la <b>tuile</b> : bien plus défendable que le pixel. (Un Wilcoxon sur 5 graines ne peut pas descendre sous p = 0,0625 : il ne pourrait jamais conclure.)</p>
+<h3>11.3 Bootstrap des tuiles</h3>
+<p>2 000 tirages avec remise des 90 tuiles ; à chaque tirage, différence d'IoU eau cumulée A − B. L'intervalle [2,5 % ; 97,5 %] donne un <b>IC à 95 %</b>. S'il ne contient pas 0, la différence est significative et on connaît en plus son <b>ordre de grandeur</b>.</p>
+<p class="small">Les trois analyses sont faites pour les scénarios <code>full</code>, <code>clouds_50</code> et <code>s2_missing</code>, sur le test et sur la Bolivie (15 tuiles : puissance plus faible, à signaler).</p>
+
+<!-- ===================================================================== 12 -->
+<h2 id="xai"><span class="num">12</span>Explicabilité et analyse des erreurs</h2>
+<h3>12.1 Poids appris des modalités (portes)</h3>
+<p>Pour chaque échelle et chaque scénario, on moyenne g (poids de S1) sur tous les pixels, sur l'eau et sur la non-eau. <b>Comportement attendu</b> si le modèle a appris quelque chose de physiquement sensé : g modéré quand S2 est propre, g qui <b>augmente</b> avec les nuages, g proche de 1 quand S2 est absent.</p>
+<h3>12.2 Grad-CAM par modalité</h3>
+<p>Cible : somme des logits des pixels prédits « eau ». Pour la dernière carte de chaque encodeur A<sup>k</sup> :</p>
+<div class="formula">w<sub>k</sub> = moyenne<sub>x,y</sub> ∂cible / ∂A<sup>k</sup><sub>x,y</sub> &nbsp;&nbsp;&nbsp; CAM = ReLU( Σ<sub>k</sub> w<sub>k</sub> A<sup>k</sup> ), ré-échantillonnée et normalisée</div>
+<p>On obtient une carte pour l'encodeur S1 et une pour l'encodeur S2 : <b>où chaque capteur a-t-il contribué ?</b> Avec 50 % de nuages, la carte S2 doit s'éteindre sous les nuages.</p>
+<h3>12.3 Attribution gradient × entrée</h3>
+<p>Part de |∂cible/∂x · x| portée par les canaux S1 contre les canaux S2 : un chiffre simple « le modèle s'appuie à X % sur le radar », comparé entre fusion précoce et méthode proposée.</p>
+<h3>12.4 Erreurs par type de surface</h3>
+<p>Sen1Floods11 ne fournit pas de carte d'occupation du sol : on approche les catégories par indices — <b>bâti</b> (NDBI &gt; 0 et NDVI &lt; 0,25), <b>végétation</b> (NDVI &gt; 0,5 ; parmi l'eau : végétation inondée probable), <b>surfaces sombres en radar hors eau</b> (VH &lt; −24 dB et étiquette non-eau : ombres de relief, sols lisses). On mesure taux de fausses alarmes et rappel de l'eau dans chaque catégorie, par modèle. C'est l'analyse qualitative demandée (« ville, végétation inondée, ombres de relief »).</p>
+
+<!-- ===================================================================== 13 -->
+<h2 id="ablations"><span class="num">13</span>Ablations</h2>
+<table>
+<tr><th>Variante</th><th>Ce qu'on retire</th><th>Si la perte de performance est grande, cela prouve que…</th></tr>
+<tr><td><code>xattn_nomd</code></td><td>Le modality dropout</td><td>…le modality dropout est ce qui rend le modèle robuste à l'absence de S2</td></tr>
+<tr><td><code>concat_md</code></td><td>L'attention croisée (on garde double encodeur + porte)</td><td>…l'échange d'information entre capteurs apporte plus qu'une simple pondération</td></tr>
+<tr><td><code>unet_vv</code> vs <code>unet_vh</code></td><td>Une polarisation radar</td><td>…quelle polarisation porte l'essentiel du signal de l'eau (VH attendu meilleur)</td></tr>
+<tr><td><code>unet_s1s2_md</code></td><td>Le double encodeur (fusion précoce + modality dropout)</td><td>…l'architecture apporte un gain au-delà de l'astuce d'entraînement</td></tr>
+<tr><td><code>unet_s1</code>, <code>unet_s2</code></td><td>Une modalité entière</td><td>…la fusion apporte un gain par rapport à chaque capteur seul</td></tr>
+</table>
+
+<!-- ===================================================================== 14 -->
+<h2 id="cout"><span class="num">14</span>Coût de calcul</h2>
+<p>Paramètres et FLOPs mesurés par <code>floodfusion.cost</code> (compteur de FLOPs de PyTorch) pour une tuile entière 512 × 512. Les temps d'entraînement et d'inférence GPU sont mesurés sur Colab par le notebook 08.</p>
+<table>
+<tr><th>Modèle</th><th class="n">Paramètres</th><th class="n">GFLOPs / tuile</th><th>Remarque</th></tr>
+<tr><td>U-Net ResNet-34 S1 / S1+S2</td><td class="n">24,4 M</td><td class="n">62,1 / 67,4</td><td>Référence CNN</td></tr>
+<tr><td>SegFormer-B1 S1+S2</td><td class="n">13,7 M</td><td class="n">31,7</td><td>Le plus léger</td></tr>
+<tr><td>Double encodeur sans attention croisée</td><td class="n">39,4 M</td><td class="n">83,1</td><td>Ablation</td></tr>
+<tr><td><b>Attention croisée + MD (proposé)</b></td><td class="n">42,2 M</td><td class="n">89,8</td><td>≈ 1,3 × les FLOPs d'un U-Net</td></tr>
+<tr><td>Prithvi-EO 2.0 300M</td><td class="n">≈ 300 M</td><td class="n">—</td><td>Le plus lourd ; lot de 4</td></tr>
+</table>
+<p class="small">Ordre de grandeur sur un T4 : un U-Net ≈ 10–15 min par graine, le double encodeur ≈ 2 fois plus. Une tuile de 5 × 5 km est prédite en une fraction de seconde sur GPU : compatible avec une cartographie rapide de crise.</p>
+
+<!-- ===================================================================== 15 -->
+<h2 id="colab"><span class="num">15</span>Exécution sur Google Colab</h2>
+<h3>15.1 Principe</h3>
+<p>Chaque notebook commence par la même cellule d'installation : montage du Drive, récupération du code depuis GitHub (sans le dossier de données, pour aller vite), installation des dépendances, puis <code>prepare()</code> qui met les données sur le disque local de Colab (cache du Drive, sinon téléchargement officiel ≈ 2–4 min). Les <b>modèles et résultats sont écrits sur le Drive</b> (<code>MyDrive/projet_inondations/runs</code> et <code>/resultats</code>) : une déconnexion ne fait rien perdre, et relancer une cellule saute les runs terminés.</p>
+<h3>15.2 Ordre et durées (GPU T4)</h3>
+<table>
+<tr><th>Notebook</th><th>Contenu</th><th class="n">Durée indicative</th></tr>
+<tr><td>00_donnees_et_preparation</td><td>Téléchargement, découpage, normalisation, environnement</td><td class="n">5 min</td></tr>
+<tr><td>01_exploration_des_donnees</td><td>Analyse exploratoire, contrôle qualité</td><td class="n">5 min</td></tr>
+<tr><td>02_baselines_otsu_unet_segformer</td><td>Otsu, 3 U-Net + SegFormer × 5 graines</td><td class="n">4–5 h</td></tr>
+<tr><td>03_fusion_attention_croisee</td><td>Méthode proposée + fusion précoce MD × 5 graines</td><td class="n">3–4 h</td></tr>
+<tr><td>04_ablations</td><td>4 variantes × 3 graines</td><td class="n">2–3 h</td></tr>
+<tr><td>05_bonus_prithvi_eo</td><td>Prithvi-EO 2.0 (facultatif)</td><td class="n">1–2 h</td></tr>
+<tr><td>06_evaluation_robustesse_tests_statistiques</td><td>Tous scénarios, tableaux, tests</td><td class="n">30–45 min</td></tr>
+<tr><td>07_explicabilite_et_analyse_des_erreurs</td><td>Portes, Grad-CAM, erreurs par surface</td><td class="n">15 min</td></tr>
+<tr><td>08_cout_de_calcul_et_demonstration</td><td>Coût, export des poids, démo Bolivie</td><td class="n">10 min</td></tr>
+</table>
+<div class="callout"><b>Partager le calcul entre les deux membres</b>Créez le dossier <code>projet_inondations</code> sur le Drive de l'un et partagez-le avec l'autre (l'autre ajoute un raccourci dans « Mon Drive »). Chacun lance les notebooks 02 à 04 depuis son compte avec des graines différentes (variable <code>SEEDS</code>, par ex. [0, 1, 2] et [3, 4]). Les runs s'écrivent au même endroit.</div>
+<h3>15.3 Commandes équivalentes (hors notebook)</h3>
+<pre><code>pip install -r requirements.txt &amp;&amp; pip install -e .
+python scripts/telecharger_sen1floods11.py --out data/sen1floods11
+python -m floodfusion.explore    --data data/sen1floods11 --out resultats
+python -m floodfusion.train      --data data/sen1floods11 --out runs --exp unet_s1 unet_s2 unet_s1s2 segformer_s1s2 --seeds 0 1 2 3 4 --skip-existing
+python -m floodfusion.train      --data data/sen1floods11 --out runs --exp xattn_md unet_s1s2_md --seeds 0 1 2 3 4 --skip-existing
+python -m floodfusion.train      --data data/sen1floods11 --out runs --exp xattn_nomd concat_md unet_vv unet_vh --seeds 0 1 2 --skip-existing
+python -m floodfusion.evaluate   --data data/sen1floods11 --runs runs --out resultats
+python -m floodfusion.report     --results resultats
+python -m floodfusion.stats_tests --data data/sen1floods11 --runs runs --out resultats --a xattn_md --b unet_s1s2
+python -m floodfusion.interpret  --data data/sen1floods11 --runs runs --out resultats --seed 0
+python -m floodfusion.cost       --runs runs --out resultats
+python -m floodfusion.predict export --runs runs --data data/sen1floods11 --exp xattn_md --out weights</code></pre>
+
+<!-- ===================================================================== 16 -->
+<h2 id="resultats"><span class="num">16</span>Lire et présenter les résultats</h2>
+<div class="callout warn"><b>Important</b>Les chiffres de vos tableaux sortiront des notebooks 06 à 08 après les entraînements sur Colab. Cette fiche ne contient volontairement <b>aucun résultat inventé</b>. Elle décrit ce qu'il faut regarder et comment le dire.</div>
+<h3>16.1 Les fichiers produits</h3>
+<table>
+<tr><th>Fichier</th><th>Pour la diapo…</th></tr>
+<tr><td><code>tableau_principal.csv</code></td><td>Comparaison des méthodes avec S1 + S2 complets (test et Bolivie), IoU / F1 / exactitude moyenne ± écart-type</td></tr>
+<tr><td><code>tableau_robustesse.csv</code> + <code>fig_robustesse_nuages.png</code></td><td>La diapo phare : IoU en fonction de la couverture nuageuse, et S2 absent</td></tr>
+<tr><td><code>tableau_ablations.csv</code></td><td>Apport de chaque composant</td></tr>
+<tr><td><code>tests_statistiques.csv</code></td><td>p-valeurs et IC 95 %</td></tr>
+<tr><td><code>interpretation/poids_modalites_portes.csv</code></td><td>Le modèle bascule-t-il vers S1 sous les nuages ?</td></tr>
+<tr><td><code>interpretation/gradcam_*.png</code>, <code>galerie_*.png</code></td><td>Illustrations qualitatives</td></tr>
+<tr><td><code>interpretation/erreurs_par_surface.csv</code></td><td>Où le modèle se trompe</td></tr>
+<tr><td><code>cout_calcul.csv</code></td><td>Paramètres, FLOPs, temps</td></tr>
+</table>
+<h3>16.2 Hypothèses à confirmer ou réfuter avec vos chiffres</h3>
+<ol>
+<li><b>H1</b> — Avec S2 propre, S2 seul &gt; S1 seul, et la fusion ≥ S2 seul. <i>Repères de la littérature</i> : sur Sen1Floods11, l'optique seule bien réglée est très forte (Prithvi-EO 2.0 300M : IoU eau ≈ 82 sur le test) ; le benchmark PANGAEA a observé qu'un U-Net supervisé y bat les modèles de fondation testés.</li>
+<li><b>H2</b> — Sans modality dropout, les modèles utilisant S2 s'effondrent quand S2 manque (souvent sous le niveau de S1 seul).</li>
+<li><b>H3</b> — La méthode proposée perd nettement moins que la fusion précoce sous les nuages et sans S2, en restant au moins au niveau de S1 seul quand S2 manque.</li>
+<li><b>H4</b> — Les portes basculent vers S1 quand la couverture nuageuse augmente.</li>
+<li><b>H5</b> — VH &gt; VV pour l'eau.</li>
+<li><b>H6</b> — L'écart test → Bolivie mesure la généralisation géographique ; il peut être positif ou négatif selon la difficulté propre à la Bolivie (15 tuiles seulement).</li>
+</ol>
+<p>Si une hypothèse est réfutée, <b>dites-le et expliquez-le</b> : c'est un résultat scientifique (par ex. « l'attention croisée n'apporte pas de gain significatif sur S1 + S2 complets, mais le double encodeur + modality dropout améliore la robustesse »). Le jury valorise l'honnêteté et l'analyse critique.</p>
+<h3>16.3 Phrase-type pour annoncer un résultat</h3>
+<p class="small">« Sur le test officiel, avec 50 % de nuages, notre modèle atteint une IoU eau de XX,X ± X,X (5 graines) contre YY,Y ± Y,Y pour la fusion précoce, soit +Z points ; la différence est significative (Wilcoxon sur 90 tuiles, p = 0,00X ; IC 95 % du bootstrap [a ; b]). »</p>
+
+<!-- ===================================================================== 17 -->
+<h2 id="etat-art"><span class="num">17</span>État de l'art</h2>
+<p>22 références ; 13 publiées entre 2022 et 2025. Le tableau suit le format demandé (jeu, méthode, métriques, limites).</p>
+<table>
+<tr><th>Réf.</th><th>Jeu de données</th><th>Méthode</th><th>Métriques / apport</th><th>Limites (par rapport à notre problème)</th></tr>
+<tr><td>[1] Bonafilia et al., 2020</td><td>Sen1Floods11 (création)</td><td>FCNN sur S1, S2 ; seuils Otsu</td><td>IoU ; premier jeu mondial S1/S2 annoté pour les crues</td><td>Pas de fusion avancée, pas d'étude de robustesse aux nuages</td></tr>
+<tr><td>[2] Konapala et al., 2021</td><td>Sen1Floods11</td><td>U-Net sur combinaisons de bandes S1, S2, indices, altitude</td><td>Montre l'apport des indices d'eau et du relief pour S1</td><td>Fusion par simple empilement</td></tr>
+<tr><td>[3] Bai et al., 2021</td><td>Sen1Floods11</td><td>Réseau de fusion S1 + S2 (eau permanente vs temporaire)</td><td>IoU ; la fusion aide à distinguer eau permanente et eau de crue</td><td>Pas de scénario S2 manquant</td></tr>
+<tr><td>[4] Drakonakis et al., 2022</td><td>OMBRIA (S1, S2 multi-temporels)</td><td>OmbriaNet : CNN, fusion S1/S2 avant/après crue</td><td>F1, IoU</td><td>Suppose S2 disponible ; détection de changement</td></tr>
+<tr><td>[5] Montello et al., 2022</td><td>MMFlood (1 748 acquisitions S1, 95 crues)</td><td>CNN multi-encodeurs S1 + MNT + hydrographie</td><td>IoU ; grand jeu multimodal</td><td>Pas d'optique ; étiquettes Copernicus EMS</td></tr>
+<tr><td>[6] Helleis et al., 2022</td><td>Global S1 + Sen1Floods11</td><td>CNN (AlbuNet, U-Net, DeepLabV3+) vs chaîne opérationnelle à règles</td><td>IoU, F1 ; les CNN battent la chaîne à règles</td><td>S1 seul</td></tr>
+<tr><td>[7] Tarpanelli et al., 2022</td><td>Crues européennes</td><td>Comparaison S1 vs S2</td><td>Complémentarité selon nuages et occupation du sol</td><td>Pas d'apprentissage profond</td></tr>
+<tr><td>[8] Zhang et al., 2023 (CMX)</td><td>RGB-X (profondeur, thermique…)</td><td>Double encodeur Transformer + rectification + attention croisée</td><td>mIoU ; cadre générique de fusion cross-modale</td><td>Pas conçu pour radar/optique ni pour une modalité manquante</td></tr>
+<tr><td>[9] Fuller et al., 2023 (CROMA)</td><td>S1 + S2 alignés</td><td>Auto-encodeurs masqués contrastifs radar–optique</td><td>Sondage linéaire ; représentations multimodales</td><td>Pré-entraînement lourd ; pas spécifique aux crues</td></tr>
+<tr><td>[10] Jakubik et al., 2023 (Prithvi)</td><td>HLS ; Sen1Floods11 en aval</td><td>ViT pré-entraîné (MAE) puis réglé finement</td><td>mIoU, IoU eau</td><td>Optique seule</td></tr>
+<tr><td>[11] Bountos et al., 2024 (Kuro Siwo)</td><td>43 crues, S1 multi-temporel</td><td>Benchmark de CNN / Transformers sur SAR</td><td>F1, IoU ; grand jeu annoté à la main</td><td>Radar seul</td></tr>
+<tr><td>[12] Xiong et al., 2024 (DOFA)</td><td>5 capteurs</td><td>Modèle de fondation à hyper-réseau conditionné par la longueur d'onde</td><td>Multitâches ; gère n'importe quel nombre de bandes</td><td>Pas évalué en conditions de modalité manquante</td></tr>
+<tr><td>[13] Zhao et al., 2024 (UrbanSARFloods)</td><td>S1 SLC</td><td>Benchmark crues urbaines et rurales</td><td>F1, IoU ; difficulté du milieu urbain</td><td>Radar seul</td></tr>
+<tr><td>[14] Szwarcman et al., 2024 (Prithvi-EO 2.0)</td><td>HLS ; Sen1Floods11</td><td>ViT multi-temporel 300M / 600M</td><td>IoU eau ≈ 82–83 sur le test Sen1Floods11</td><td>Optique seule ; coûteux</td></tr>
+<tr><td>[15] Marsocci et al., 2024 (PANGAEA)</td><td>11 jeux dont Sen1Floods11</td><td>Benchmark de modèles de fondation vs U-Net</td><td>mIoU ; sur Sen1Floods11, le U-Net supervisé fait mieux</td><td>Pas de scénario de nuages</td></tr>
+<tr><td>[16] Jakubik et al., 2025 (TerraMind, ICCV)</td><td>Multimodal (S1, S2, MNT…)</td><td>Modèle de fondation génératif « any-to-any »</td><td>Benchmarks PANGAEA</td><td>Très lourd ; reproduction difficile sur Colab</td></tr>
+<tr><td>[17] Ronneberger et al., 2015</td><td>Biomédical</td><td>U-Net</td><td>Architecture de référence en segmentation</td><td>—</td></tr>
+<tr><td>[18] He et al., 2016</td><td>ImageNet</td><td>ResNet</td><td>Encodeur de nos U-Net et de l'encodeur S1</td><td>—</td></tr>
+<tr><td>[19] Xie et al., 2021</td><td>ADE20K, Cityscapes</td><td>SegFormer</td><td>Encodeur S2 et baseline Transformer</td><td>—</td></tr>
+<tr><td>[20] Neverova et al., 2016</td><td>Gestes multimodaux</td><td>ModDrop</td><td>Origine du modality dropout</td><td>—</td></tr>
+<tr><td>[21] Otsu, 1979</td><td>—</td><td>Seuillage automatique</td><td>Baseline classique</td><td>—</td></tr>
+<tr><td>[22] Selvaraju et al., 2017</td><td>—</td><td>Grad-CAM</td><td>Explicabilité</td><td>—</td></tr>
+</table>
+<div class="callout"><b>Positionnement de notre travail</b>La littérature sur Sen1Floods11 compare surtout des capteurs (S1 vs S2) ou des empilements de bandes, et les modèles de fondation récents sont essentiellement optiques. Les cadres de fusion cross-modale (CMX) et les modèles radar–optique (CROMA) ne traitent pas explicitement <b>l'absence ou la dégradation de l'optique au moment de l'inférence</b>, qui est pourtant le cas réel pendant les crues. Notre contribution : une fusion intermédiaire par attention croisée avec porte interprétable, entraînée pour la modalité manquante, évaluée sous nuages simulés contrôlés et sur un événement jamais vu, avec un protocole statistique complet.</div>
+
+<!-- ===================================================================== 18 -->
+<h2 id="limites"><span class="num">18</span>Limites et menaces à la validité</h2>
+<ul>
+<li><b>Nuages simulés</b> : notre modèle de nuage (bruit fractal + signature fixe) ne reproduit ni les ombres de nuages, ni les cirrus fins, ni la brume. Les vraies scènes nuageuses peuvent être plus difficiles.</li>
+<li><b>Petit jeu</b> : 446 tuiles, 15 seulement pour la Bolivie → intervalles de confiance larges sur la Bolivie.</li>
+<li><b>Étiquettes</b> : tracées à la main par des analystes à partir des images ; l'eau cachée sous une végétation dense est difficile à annoter et peut être sous-représentée, ce qui pénaliserait injustement le radar.</li>
+<li><b>Décalage temporel S1/S2</b> : les deux acquisitions ne sont pas simultanées (jusqu'à quelques jours) ; l'eau peut avoir bougé.</li>
+<li><b>Catégories de surface approchées</b> par indices spectraux, pas par une vraie carte d'occupation du sol.</li>
+<li><b>Pixels non indépendants</b> : d'où le choix de la tuile comme unité statistique.</li>
+<li><b>Budget de calcul</b> (Colab) : pas de recherche d'hyperparamètres exhaustive ; mêmes hyperparamètres pour tous les modèles (équitable, mais pas optimal pour chacun).</li>
+<li><b>Prithvi</b> : n'utilise que 6 bandes optiques ; comparaison partielle.</li>
+</ul>
+
+<!-- ===================================================================== 19 -->
+<h2 id="soutenance"><span class="num">19</span>Plan de soutenance (15 minutes + 10 minutes de questions)</h2>
+<table class="timeline">
+<tr><th>Temps</th><th>Diapo</th><th>Contenu</th><th>Qui</th></tr>
+<tr><td>0:00</td><td>1. Titre</td><td>Titre, noms, une image de crue S2 nuageuse à côté de S1</td><td>KANTE</td></tr>
+<tr><td>0:45</td><td>2. Problème</td><td>Les nuages pendant les crues ; radar toujours là mais ambigu</td><td>KANTE</td></tr>
+<tr><td>2:00</td><td>3. Physique</td><td>Eau sombre en VH, absorbe NIR/SWIR ; pièges radar (végétation inondée, ombres)</td><td>KANTE</td></tr>
+<tr><td>3:00</td><td>4. Données</td><td>Sen1Floods11, 446 tuiles, 11 crues, découpage, Bolivie jamais vue, analyse exploratoire (histogrammes VH, déséquilibre)</td><td>IRIE</td></tr>
+<tr><td>4:30</td><td>5. État de l'art</td><td>Tableau condensé + positionnement (aucun travail ne traite S2 manquant à l'inférence)</td><td>IRIE</td></tr>
+<tr><td>5:30</td><td>6. Baselines</td><td>Otsu, U-Net S1/S2/S1+S2, SegFormer ; fusion précoce / tardive</td><td>IRIE</td></tr>
+<tr><td>6:30</td><td>7. Méthode</td><td>Figure 1 ; attention croisée ; porte ; jeton « S2 absent » ; modality dropout</td><td>KANTE</td></tr>
+<tr><td>8:00</td><td>8. Protocole</td><td>5 graines, scénarios, métriques, tests statistiques</td><td>KANTE</td></tr>
+<tr><td>9:00</td><td>9. Résultats principaux</td><td>Tableau S1+S2 complet, test + Bolivie</td><td>IRIE</td></tr>
+<tr><td>10:00</td><td>10. Robustesse</td><td>Courbe IoU vs nuages + S2 absent — <b>la diapo phare</b> ; p-valeurs</td><td>IRIE</td></tr>
+<tr><td>11:00</td><td>11. Ablations</td><td>Sans MD, sans attention croisée, VV vs VH</td><td>KANTE</td></tr>
+<tr><td>11:45</td><td>12. Explicabilité</td><td>Portes qui basculent vers S1 ; Grad-CAM ; erreurs par surface</td><td>KANTE</td></tr>
+<tr><td>12:45</td><td>13. Démo</td><td>NB 08 : une tuile de Bolivie, on monte les nuages de 0 à 75 %, puis S2 décoché</td><td>IRIE</td></tr>
+<tr><td>14:00</td><td>14. Conclusion</td><td>Apports, limites, perspectives (vrais nuages, S1 multi-temporel, Prithvi multimodal, Côte d'Ivoire)</td><td>KANTE</td></tr>
+</table>
+<div class="callout ok"><b>Préparer la démo</b>Ouvrez le notebook 08 sur Colab <b>avant</b> la soutenance, exécutez-le jusqu'à la cellule interactive (les poids sont déjà sur le Drive). Pendant la démo : choisir une tuile de Bolivie avec beaucoup d'eau, nuages à 0 % → les deux modèles sont bons ; 50–75 % → la fusion précoce se dégrade ; décocher S2 → la fusion précoce s'effondre, le modèle proposé tient. Gardez des captures d'écran en secours si la connexion échoue.</div>
+<p><b>Perspective locale</b> à mentionner : la Côte d'Ivoire connaît des inondations urbaines récurrentes (Abidjan) en saison des pluies, période très nuageuse ; un modèle robuste à l'absence d'optique est précisément ce qu'il faudrait pour une cartographie rapide. Le milieu urbain est cependant le cas le plus difficile pour le radar (double rebond), ce qui ouvre une piste de travail.</p>
+
+<!-- ===================================================================== 20 -->
+<h2 id="questions"><span class="num">20</span>Questions probables du jury (et réponses)</h2>
+<div class="qa">
+<details><summary>Pourquoi ne pas simplement utiliser S1, puisqu'il est toujours disponible ?</summary><p>Parce que S1 seul est ambigu : surfaces lisses et ombres sont confondues avec l'eau, la végétation inondée est manquée. Quand S2 est propre, il apporte une information très discriminante (NIR, SWIR). L'objectif est d'avoir le meilleur des deux : performance de la fusion quand S2 est là, et au minimum celle de S1 quand il n'est pas là. Nos courbes de robustesse le mesurent directement.</p></details>
+<details><summary>Qu'apporte l'attention croisée par rapport à une concaténation ?</summary><p>La concaténation mélange les caractéristiques pixel à pixel ; l'attention croisée permet à chaque position d'une modalité d'aller chercher l'information pertinente <b>n'importe où</b> dans l'autre modalité, et de pondérer selon la pertinence. C'est précisément l'ablation <code>concat_md</code> (double encodeur + porte, sans attention croisée) qui répond à la question avec des chiffres.</p></details>
+<details><summary>Comment le modèle sait-il que S2 est nuageux, puisque vous ne lui donnez pas de masque de nuages ?</summary><p>Il ne reçoit pas de masque : il doit le déduire de l'image (les nuages ont une signature spectrale très différente de l'eau et du sol). La porte apprise est calculée à partir des caractéristiques des deux modalités ; si elle a appris à reconnaître les nuages, son poids S1 augmente sous les nuages. L'analyse des portes par scénario vérifie si c'est le cas. Seul le cas « S2 totalement absent » est signalé explicitement (jeton « S2 absent »), ce qui correspond à la réalité : on sait si une image existe ou non.</p></details>
+<details><summary>Le modèle n'a jamais vu de nuages pendant l'entraînement ; n'est-ce pas un problème ?</summary><p>C'est voulu : nous testons la robustesse à une dégradation non vue. Le modality dropout lui apprend à se passer de S2 en entier ; les nuages sont un cas intermédiaire. Une extension naturelle serait d'ajouter des nuages simulés pendant l'entraînement — c'est une perspective (avec le risque de sur-apprendre notre propre simulateur de nuages).</p></details>
+<details><summary>Pourquoi 5 graines et pas 3 ?</summary><p>Les exigences communes demandent 5 graines pour les petits jeux ; avec 252 tuiles d'entraînement, la variance d'une graine à l'autre est réelle. On rapporte moyenne ± écart-type.</p></details>
+<details><summary>McNemar est significatif partout : votre modèle est-il vraiment meilleur ?</summary><p>McNemar sur des millions de pixels corrélés détecte des différences minimes ; c'est pourquoi nous ne nous appuyons pas sur lui seul. L'unité statistique défendable est la tuile : Wilcoxon apparié sur 90 tuiles et intervalle de confiance bootstrap de la différence d'IoU. Si l'IC contient 0, nous concluons à l'absence de différence démontrée.</p></details>
+<details><summary>Y a-t-il une fuite de données ?</summary><p>Non : découpage officiel enregistré, normalisation calculée sur l'entraînement uniquement, augmentations seulement à l'entraînement, sélection du modèle sur la validation, Bolivie jamais utilisée pour une décision, mêmes nuages (graine par tuile) pour tous les modèles.</p></details>
+<details><summary>Pourquoi l'IoU et pas l'exactitude ?</summary><p>L'eau est minoritaire : un modèle qui prédit « non-eau » partout aurait une très bonne exactitude. L'IoU de la classe eau pénalise chaque faux positif et chaque faux négatif sur l'eau.</p></details>
+<details><summary>Pourquoi ResNet-34 pour S1 et pas un Transformer ?</summary><p>Le radar est dominé par le chatoiement et l'information est surtout locale ; un CNN pré-entraîné est efficace et léger. L'optique, riche et contextuelle, bénéficie de l'attention hiérarchique de SegFormer. C'est aussi le choix demandé par la fiche du projet.</p></details>
+<details><summary>Comment adaptez-vous des poids ImageNet (3 canaux RGB) à 13 bandes ?</summary><p>La première convolution est remplacée par une convolution à 13 (ou 15) canaux, initialisée avec la moyenne des poids RGB répétée sur chaque canal et remise à l'échelle (× 3 / n) pour garder la même amplitude d'activation. Le reste du réseau garde ses poids pré-entraînés.</p></details>
+<details><summary>Comment avez-vous géré les pixels « sans donnée » ?</summary><p>Ils sont exclus de la perte (masque <code>label ≥ 0</code>) et de toutes les métriques. Les NaN de S1 sont remplacés par 0 après normalisation.</p></details>
+<details><summary>Que fait la fusion tardive quand S2 manque ?</summary><p>Elle se replie sur le U-Net S1 seul (on ne moyenne pas avec une prédiction faite sur une image vide). C'est un choix favorable à la baseline, donc la comparaison est honnête.</p></details>
+<details><summary>Et Prithvi, pourquoi ne gagne-t-il pas forcément ?</summary><p>Il n'utilise que 6 bandes optiques : sans S2 il n'a rien, sous les nuages il souffre. Même avec S2 propre, le benchmark PANGAEA a montré qu'un U-Net supervisé bien entraîné est très compétitif sur Sen1Floods11, une tâche à deux classes relativement simple.</p></details>
+<details><summary>Combien coûte votre modèle ?</summary><p>42,2 M de paramètres et environ 90 GFLOPs par tuile de 512 × 512 (≈ 1,3 fois un U-Net). Une tuile se traite en une fraction de seconde sur GPU : compatible avec un usage opérationnel. Les mesures exactes de temps sont dans <code>cout_calcul.csv</code>.</p></details>
+<details><summary>Qu'est-ce qui pourrait invalider vos conclusions ?</summary><p>Voir section 18 : nuages simulés plus simples que les vrais, petit test Bolivie, étiquettes issues de l'optique, décalage temporel S1/S2. Nous l'assumons et le discutons.</p></details>
+</div>
+
+<!-- ===================================================================== 21 -->
+<h2 id="glossaire"><span class="num">21</span>Glossaire</h2>
+<table>
+<tr><td><b>SAR</b></td><td>Radar à synthèse d'ouverture : radar imageur actif, fonctionne de jour comme de nuit et à travers les nuages.</td></tr>
+<tr><td><b>Rétrodiffusion (σ⁰, dB)</b></td><td>Part de l'énergie radar renvoyée vers le capteur.</td></tr>
+<tr><td><b>VV / VH</b></td><td>Polarisations d'émission / réception du radar.</td></tr>
+<tr><td><b>Speckle (chatoiement)</b></td><td>Bruit granuleux propre aux images radar.</td></tr>
+<tr><td><b>L1C / TOA</b></td><td>Niveau de produit Sentinel-2 : réflectance au sommet de l'atmosphère, sans correction atmosphérique.</td></tr>
+<tr><td><b>Tuile (chip)</b></td><td>Image de 512 × 512 pixels.</td></tr>
+<tr><td><b>Encodeur / décodeur</b></td><td>Partie qui extrait les caractéristiques en réduisant la résolution / partie qui reconstruit la carte à pleine résolution.</td></tr>
+<tr><td><b>Attention croisée</b></td><td>Attention où les requêtes viennent d'une modalité et les clés/valeurs de l'autre.</td></tr>
+<tr><td><b>Porte (gate)</b></td><td>Poids appris entre 0 et 1 qui mélange deux sources d'information.</td></tr>
+<tr><td><b>Modality dropout</b></td><td>Suppression aléatoire d'une modalité pendant l'entraînement.</td></tr>
+<tr><td><b>Fusion précoce / intermédiaire / tardive</b></td><td>Fusion à l'entrée / au niveau des caractéristiques / au niveau des prédictions.</td></tr>
+<tr><td><b>IoU</b></td><td>Intersection sur union : recouvrement entre prédiction et vérité.</td></tr>
+<tr><td><b>Graine (seed)</b></td><td>Valeur qui fixe le hasard (initialisation, ordre des lots, augmentations).</td></tr>
+<tr><td><b>AMP</b></td><td>Précision mixte automatique (float16 / float32) pour accélérer sur GPU.</td></tr>
+<tr><td><b>Modèle de fondation</b></td><td>Grand modèle pré-entraîné sans étiquettes sur des données massives, puis adapté à une tâche.</td></tr>
+<tr><td><b>Ablation</b></td><td>Retrait d'un composant pour mesurer son apport.</td></tr>
+</table>
+
+<!-- ===================================================================== 22 -->
+<h2 id="references"><span class="num">22</span>Références</h2>
+<ol class="small">
+<li>Bonafilia D., Tellman B., Anderson T., Issenberg E. Sen1Floods11: a georeferenced dataset to train and test deep learning flood algorithms for Sentinel-1. <i>CVPR Workshops</i>, 2020, p. 210-211.</li>
+<li>Konapala G., Kumar S. V., Ahmad S. K. Exploring Sentinel-1 and Sentinel-2 diversity for flood inundation mapping using deep learning. <i>ISPRS Journal of Photogrammetry and Remote Sensing</i>, 2021. doi:10.1016/j.isprsjprs.2021.08.016</li>
+<li>Bai Y. et al. Enhancement of detecting permanent water and temporary water in flood disasters by fusing Sentinel-1 and Sentinel-2 imagery using deep learning algorithms: demonstration of Sen1Floods11 benchmark datasets. <i>Remote Sensing</i>, 13(11):2220, 2021. doi:10.3390/rs13112220</li>
+<li>Drakonakis G. I., Tsagkatakis G., Fotiadou K., Tsakalides P. OmbriaNet — Supervised flood mapping via convolutional neural networks using multitemporal Sentinel-1 and Sentinel-2 data fusion. <i>IEEE JSTARS</i>, 15:2341-2356, 2022.</li>
+<li>Montello F., Arnaudo E., Rossi C. MMFlood: a multimodal dataset for flood delineation from satellite imagery. <i>IEEE Access</i>, 10:96774-96787, 2022. doi:10.1109/ACCESS.2022.3205419</li>
+<li>Helleis M., Wieland M., Krullikowski C., Martinis S., Plank S. Sentinel-1-based water and flood mapping: benchmarking convolutional neural networks against an operational rule-based processing chain. <i>IEEE JSTARS</i>, 15:2023-2036, 2022.</li>
+<li>Tarpanelli A., Mondini A. C., Camici S. Effectiveness of Sentinel-1 and Sentinel-2 for flood detection assessment in Europe. <i>Natural Hazards and Earth System Sciences</i>, 22:2473-2489, 2022. doi:10.5194/nhess-22-2473-2022</li>
+<li>Zhang J., Liu H., Yang K., Hu X., Liu R., Stiefelhagen R. CMX: Cross-modal fusion for RGB-X semantic segmentation with transformers. <i>IEEE Transactions on Intelligent Transportation Systems</i>, 2023. doi:10.1109/TITS.2023.3300537</li>
+<li>Fuller A., Millard K., Green J. R. CROMA: Remote sensing representations with contrastive radar-optical masked autoencoders. <i>NeurIPS</i>, 2023.</li>
+<li>Jakubik J. et al. Foundation models for generalist geospatial artificial intelligence (Prithvi). arXiv:2310.18660, 2023.</li>
+<li>Bountos N. I., Sdraka M., Zavras A. et al. Kuro Siwo: 33 billion m² under the water. A global multi-temporal satellite dataset for rapid flood mapping. <i>NeurIPS Datasets and Benchmarks</i>, 2024.</li>
+<li>Xiong Z., Wang Y., Zhang F. et al. Neural plasticity-inspired multimodal foundation model for Earth observation (DOFA). arXiv:2403.15356, 2024.</li>
+<li>Zhao J., Xiong Z., Zhu X. X. UrbanSARFloods: Sentinel-1 SLC-based benchmark dataset for urban and open-area flood mapping. <i>CVPR Workshops</i>, 2024, p. 419-429.</li>
+<li>Szwarcman D., Roy S., Fraccaro P. et al. Prithvi-EO-2.0: A versatile multi-temporal foundation model for Earth observation applications. arXiv:2412.02732, 2024.</li>
+<li>Marsocci V., Jia Y., Le Bellier G. et al. PANGAEA: A global and inclusive benchmark for geospatial foundation models. arXiv:2412.04204, 2024.</li>
+<li>Jakubik J., Yang F., Blumenstiel B. et al. TerraMind: Large-scale generative multimodality for Earth observation. <i>ICCV</i>, 2025. arXiv:2504.11171</li>
+<li>Ronneberger O., Fischer P., Brox T. U-Net: Convolutional networks for biomedical image segmentation. <i>MICCAI</i>, 2015.</li>
+<li>He K., Zhang X., Ren S., Sun J. Deep residual learning for image recognition. <i>CVPR</i>, 2016.</li>
+<li>Xie E., Wang W., Yu Z., Anandkumar A., Alvarez J. M., Luo P. SegFormer: Simple and efficient design for semantic segmentation with transformers. <i>NeurIPS</i>, 2021.</li>
+<li>Neverova N., Wolf C., Taylor G., Nebout F. ModDrop: adaptive multi-modal gesture recognition. <i>IEEE TPAMI</i>, 38(8):1692-1706, 2016.</li>
+<li>Otsu N. A threshold selection method from gray-level histograms. <i>IEEE Transactions on Systems, Man, and Cybernetics</i>, 9(1):62-66, 1979.</li>
+<li>Selvaraju R. R. et al. Grad-CAM: Visual explanations from deep networks via gradient-based localization. <i>ICCV</i>, 2017.</li>
+</ol>
+<p class="small">Compléments utiles pour le rapport : McNemar Q. (1947), <i>Psychometrika</i> ; Wilcoxon F. (1945), <i>Biometrics Bulletin</i> ; Milletari F. et al. (2016), V-Net / perte Dice, <i>3DV</i> ; Loshchilov I., Hutter F. (2019), AdamW, <i>ICLR</i>.</p>
+</main>
+</div>
+</body>
+</html>

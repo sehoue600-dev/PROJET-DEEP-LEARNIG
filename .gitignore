@@ -1,0 +1,16 @@
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.egg-info/
+
+# Sorties lourdes produites sur Colab (gardées sur Google Drive)
+runs/
+*.part
+
+# Poids : seuls les fichiers exportés (weights/*_best.pt, < 100 Mo) sont versionnés
+*.ckpt
+
+# Données Sen1Floods11 (≈ 1,7 Go). Elles sont versionnées à la demande du groupe.
+# Si GitHub Desktop refuse le push (limite de 2 Go par push), décommentez la ligne suivante :
+# data/sen1floods11/

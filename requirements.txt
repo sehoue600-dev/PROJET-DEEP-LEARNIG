@@ -1,0 +1,13 @@
+# Colab fournit déjà torch, torchvision, numpy, pandas, scipy, matplotlib, pyyaml.
+torch>=2.1
+segmentation-models-pytorch>=0.3.3
+transformers>=4.36
+timm
+rasterio
+numpy
+pandas
+scipy
+matplotlib
+pyyaml
+# Bonus Prithvi-EO 2.0 (notebook 05) :
+# terratorch
