@@ -1,0 +1,11 @@
+modele,label,parametres (M),GFLOPs (tuile 512x512),inference CPU (ms/tuile),inference GPU (ms/tuile),GPU,entrainement moyen (min),epoques moyennes,materiel entrainement
+unet_s1,U-Net S1 seul,24.43,62.1,1218.94,16.23,Tesla T4,18.93,44.2,Tesla T4
+unet_s2,U-Net S2 seul,24.47,66.62,1309.03,17.77,Tesla T4,20.1,46.8,Tesla T4
+unet_s1s2,Fusion précoce (U-Net S1+S2 empilés),24.47,67.44,1289.69,17.68,Tesla T4,21.55,52.6,Tesla T4
+segformer_s1s2,SegFormer-B1 S1+S2 empilés,13.72,27.58,1146.04,18.27,Tesla T4,21.18,48.4,Tesla T4
+xattn_md,Attention croisée + modality dropout (proposé),42.22,81.79,1641.4,33.93,Tesla T4,31.01,60.0,Tesla T4
+unet_s1s2_md,Fusion précoce + modality dropout,24.47,67.44,1184.91,17.83,Tesla T4,18.76,44.6,Tesla T4
+xattn_nomd,Attention croisée sans modality dropout,42.22,81.79,1446.88,34.15,Tesla T4,30.12,59.33,Tesla T4
+concat_md,Double encodeur sans attention croisée,39.42,78.93,1295.45,29.28,Tesla T4,29.24,59.33,Tesla T4
+unet_vv,U-Net VV seul,24.43,61.69,1002.02,17.62,Tesla T4,18.51,45.67,Tesla T4
+unet_vh,U-Net VH seul,24.43,61.69,1062.53,16.91,Tesla T4,20.7,51.67,Tesla T4

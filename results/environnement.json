@@ -1,0 +1,18 @@
+{
+ "python": "3.13.18",
+ "plateforme": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "paquets": {
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "segmentation-models-pytorch": "0.6.0",
+  "transformers": "5.24.1",
+  "timm": "1.0.31",
+  "rasterio": "1.5.2",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "matplotlib": "3.10.0"
+ },
+ "cuda": "13.0",
+ "gpu": "Tesla T4"
+}

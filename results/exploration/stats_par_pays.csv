@@ -1,0 +1,12 @@
+pays,tuiles,part_eau,decoupages
+Bolivia,15,0.16992148193052944,bolivia
+Ghana,53,0.0643313054942096,"test,train,valid"
+India,68,0.12834633882507773,"test,train,valid"
+Mekong,30,0.23593213974718136,"test,train,valid"
+Nigeria,18,0.22266593679879032,"test,train,valid"
+Pakistan,28,0.0757537988118746,"test,train,valid"
+Paraguay,67,0.09432626951964004,"test,train,valid"
+Somalia,26,0.06172385251801641,"test,train,valid"
+Spain,30,0.14135955403571424,"test,train,valid"
+Sri-Lanka,42,0.11235718686898317,"test,train,valid"
+USA,69,0.04582941470418296,"test,train,valid"
